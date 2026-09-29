@@ -44,7 +44,7 @@ type PropsRastreamento = {
     clickCarteira: () => void;
     clickPerfil: () => void;
 };
-export default function Rastreamento({ clickHome, clickRastreamento, clickPedidos, clickCarteira, clickPerfil }: PropsRastreamento) {
+const Rastreamento = ({ clickHome, clickRastreamento, clickPedidos, clickCarteira, clickPerfil }: PropsRastreamento) => {
 
   // Coordenadas aproximadas para demonstração
   const london = {

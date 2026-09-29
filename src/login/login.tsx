@@ -14,7 +14,7 @@ type LoginProps = {
   onLoginSuccess?: () => void;
 };
 
-export default function Login({ onLoginSuccess }: LoginProps) {
+const Login = ({ onLoginSuccess }: LoginProps) => {
   const [showPassword, setShowPassword] = useState(false);
 
   return (

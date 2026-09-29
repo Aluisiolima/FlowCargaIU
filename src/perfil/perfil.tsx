@@ -18,7 +18,7 @@ type PerfilProps = {
     clickMaps?: () => void;
     clickPedidos?: () => void;
 }
-export default function Perfil({ clickCarteira, clickHome, clickPerfil, clickMaps, clickPedidos }: PerfilProps) {
+const Perfil = ({ clickCarteira, clickHome, clickPerfil, clickMaps, clickPedidos }: PerfilProps) => {
     return (
         <main className="perfil-page">
 

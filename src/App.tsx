@@ -1,9 +1,9 @@
 import './App';
-import Carteira from './carteira/carteira';
-import Login from './login/login';
-import Perfil from './perfil/perfil';
+import { Carteira } from './carteira/carteira';
+import { Login } from './login/login';
+import { Perfil } from './perfil/perfil';
 import { JSX, useState } from 'react';
-import Rastreamento from './rastreamento/rastreamento';
+import { Rastreamento } from './rastreamento/rastreamento';
 
 function App() {
   const [component, setComponent] = useState<string>('login');
