@@ -12,17 +12,22 @@ import {
 import "./carteira.css";
 
 type PerfilProps = {
-    clickCarteira?: () => void;
-    clickHome?: () => void;
-    clickPerfil?: () => void;
-    clickMaps?: () => void;
-    clickPedidos?: () => void;
-}
+  clickCarteira?: () => void;
+  clickHome?: () => void;
+  clickPerfil?: () => void;
+  clickMaps?: () => void;
+  clickPedidos?: () => void;
+};
 
-const Carteira = ({ clickCarteira, clickHome, clickPerfil, clickMaps, clickPedidos }: PerfilProps) => {
+export const Carteira = ({
+  clickCarteira,
+  clickHome,
+  clickPerfil,
+  clickMaps,
+  clickPedidos,
+}: PerfilProps) => {
   return (
     <main className="carteira-page">
-
       {/* HEADER */}
       <header className="carteira-header">
         <button className="header-button">
@@ -38,7 +43,6 @@ const Carteira = ({ clickCarteira, clickHome, clickPerfil, clickMaps, clickPedid
 
       {/* SALDO */}
       <section className="balance-card">
-
         <div className="balance-info">
           <span>Saldo disponível</span>
 
@@ -49,22 +53,18 @@ const Carteira = ({ clickCarteira, clickHome, clickPerfil, clickMaps, clickPedid
           <Eye size={21} strokeWidth={2.5} />
           <span>Ver Extrato</span>
         </button>
-
       </section>
 
       {/* PRÓXIMOS PAGAMENTOS */}
       <section className="payments-card">
-
         <h2>Próximos pagamentos</h2>
 
         <article className="payment-item">
-
           <div className="payment-icon">
             <Truck size={66} strokeWidth={2} />
           </div>
 
           <div className="payment-info">
-
             <strong>TransLog Transportes</strong>
 
             <div className="payment-details">
@@ -72,16 +72,12 @@ const Carteira = ({ clickCarteira, clickHome, clickPerfil, clickMaps, clickPedid
 
               <strong>R$ 1.800,00</strong>
             </div>
-
           </div>
-
         </article>
-
       </section>
 
       {/* NAVEGAÇÃO */}
       <nav className="bottom-nav">
-
         <button onClick={clickHome}>
           <Home />
         </button>
@@ -101,9 +97,7 @@ const Carteira = ({ clickCarteira, clickHome, clickPerfil, clickMaps, clickPedid
         <button onClick={clickPerfil}>
           <UserRound />
         </button>
-
       </nav>
-
     </main>
   );
-}
+};
