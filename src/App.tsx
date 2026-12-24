@@ -1,42 +1,31 @@
-import { Carteira } from "carteira/carteira";
-import { Login } from "login/login";
-import { Perfil } from "perfil/perfil";
-import { JSX, useState } from "react";
-import { Rastreamento } from "rastreamento/rastreamento";
-
-export const App = () => {
-  const [component, setComponent] = useState<string>("login");
-
-  const components: Record<string, JSX.Element> = {
-    login: <Login onLoginSuccess={() => setComponent("perfil")} />,
-    perfil: (
-      <Perfil
-        clickCarteira={() => setComponent("carteira")}
-        clickHome={() => setComponent("home")}
-        clickPerfil={() => setComponent("perfil")}
-        clickMaps={() => setComponent("maps")}
-        clickPedidos={() => setComponent("pedidos")}
-      />
-    ),
-    carteira: (
-      <Carteira
-        clickCarteira={() => setComponent("carteira")}
-        clickHome={() => setComponent("home")}
-        clickPerfil={() => setComponent("perfil")}
-        clickMaps={() => setComponent("maps")}
-        clickPedidos={() => setComponent("pedidos")}
-      />
-    ),
-    maps: (
-      <Rastreamento
-        clickCarteira={() => setComponent("carteira")}
-        clickHome={() => setComponent("home")}
-        clickPerfil={() => setComponent("perfil")}
-        clickRastreamento={() => setComponent("maps")}
-        clickPedidos={() => setComponent("pedidos")}
-      />
-    ),
-  };
-
-  return <div className="App">{components[component]}</div>;
+import { useState, useEffect, FormEvent } from 'react';
+import './App.css';
+const base=(process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1').replace(/\/$/,'');
+type Field={name:string; type:string; required?:boolean; options?:string[]};
+type Data=Record<string,any>;
+const f=(name:string,type='text',required=false,options?:string[]):Field=>({name,type,required,options});
+const status=(...options:string[])=>f('status','select',false,options);
+const modules:Record<string,Field[]>={
+ motoristas:[f('nome','text',true),f('cpf','text',true),f('cnh','text',true),f('categoria_cnh'),f('telefone'),f('email','email'),f('senha','password',true),f('ativo','checkbox')],
+ caminhoes:[f('placa','text',true),f('marca'),f('modelo'),f('ano_fabricacao','number'),f('capacidade_kg','number'),f('tipo_veiculo'),f('ativo','checkbox')],
+ cargas:[f('descricao','text',true),f('tipo_carga'),f('peso_kg','number',true),f('quantidade','number'),f('unidade_medida'),f('origem'),f('destino'),f('nota_fiscal'),f('observacoes')],
+ docas:[f('numero','text',true),f('descricao'),f('localizacao'),f('capacidade_maxima_kg','number'),status('disponivel','ocupada','manutencao','inativa'),f('ativo','checkbox')],
+ transportes:[f('motorista_id','number',true),f('caminhao_id','number',true),f('carga_id','number',true),f('codigo_transporte'),f('data_saida','datetime-local'),f('previsao_chegada','datetime-local'),status('solicitado','em_transito','aguardando_descarga','descarregando','finalizado','cancelado'),f('observacoes')],
+ agendamentos:[f('doca_id','number',true),f('transporte_id','number',true),f('data_agendamento','date',true),f('horario_inicio','time',true),f('horario_fim','time',true),status('pendente','confirmado','em_andamento','concluido','cancelado'),f('observacoes'),f('motivo_cancelamento'),f('checkin_em','datetime-local'),f('inicio_descarga','datetime-local'),f('fim_descarga','datetime-local'),f('checkout_em','datetime-local')],
+ relatorios:[f('titulo','text',true),f('tipo_relatorio'),f('data_inicio','date',true),f('data_fim','date',true),f('observacoes')],
+ supervisores:[f('nome','text',true),f('email','email',true),f('senha','password',true),f('telefone')]
 };
+const labels:Record<string,string>={caminhoes:'Caminhões',relatorios:'Relatórios',dashboard:'Visão geral',perfil:'Meu perfil'};
+const label=(s:string)=>labels[s]||s.replace(/_/g,' ').replace(/^./,x=>x.toUpperCase());
+export function App(){
+ const [token,setToken]=useState(''),[user,setUser]=useState<Data|null>(null),[page,setPage]=useState('dashboard'),[rows,setRows]=useState<Data[]>([]),[counts,setCounts]=useState<Data>({}),[form,setForm]=useState<Data|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[email,setEmail]=useState(''),[senha,setSenha]=useState('');
+ async function api(path:string,method='GET',body?:Data,auth=token){const res=await fetch(base+path,{method,headers:{'Content-Type':'application/json',...(auth?{Authorization:`Bearer ${auth}`}:{})},...(body?{body:JSON.stringify(body)}:{})});if(res.status===401&&auth){setToken('');setUser(null);}if(!res.ok){const data=await res.json().catch(()=>({}));throw Error(typeof data.detail==='string'?data.detail:JSON.stringify(data.detail||`Erro ${res.status}`));}return res.status===204?null:res.json();}
+ async function login(e:FormEvent){e.preventDefault();setBusy(true);setError('');try{const data=await api('/supervisores/login','POST',{email,senha},'');setToken(data.access_token);setUser(data.supervisor);setSenha('');setPage('dashboard');}catch(e){setError(String(e));}finally{setBusy(false);}}
+ async function load(){setError('');setBusy(true);try{if(page==='dashboard')setCounts(await api('/dashboard'));else if(page==='perfil')setUser(await api('/me'));else setRows(await api('/'+page+'/?limit=100'));}catch(e){setError(String(e));}finally{setBusy(false);}}
+ useEffect(()=>{setForm(null);setRows([]);if(token)void load(); // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[page,token]);
+ async function save(e:FormEvent){e.preventDefault();if(!form)return;setBusy(true);setError('');try{const body:Data={};for(const field of modules[page]){let v=form[field.name];if(v===undefined||v==='')continue;if(!form.id && page==='agendamentos' && ['checkin_em','inicio_descarga','fim_descarga','checkout_em','motivo_cancelamento'].includes(field.name))continue;if(field.type==='number')v=Number(v);if(field.type==='datetime-local')v=new Date(v).toISOString();body[field.name]=v;}if(page==='relatorios'||page==='agendamentos')body.supervisor_id=user?.id;await api('/'+page+'/'+(form.id||''),form.id?'PATCH':'POST',body);setForm(null);await load();}catch(e){setError(String(e));}finally{setBusy(false);}}
+ async function remove(id:number){if(!window.confirm('Confirma a exclusão?'))return;try{await api('/'+page+'/'+id,'DELETE');await load();}catch(e){setError(String(e));}}
+ if(!token)return <main className="login"><form onSubmit={login}><span className="brand">FlowCarga</span><h1>Bem-vindo</h1><p>Gestão inteligente de transporte e docas</p><label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Senha<input type="password" required value={senha} onChange={e=>setSenha(e.target.value)}/></label>{error&&<p role="alert">{error}</p>}<button disabled={busy}>Entrar</button></form></main>;
+ return <div className="shell"><aside><span className="brand">FlowCarga</span><nav>{['dashboard',...Object.keys(modules).filter(x=>x!=='supervisores'||user?.tipo==='administrador'),'perfil'].map(x=><button key={x} className={page===x?'selected':''} onClick={()=>setPage(x)}>{label(x)}</button>)}</nav><button onClick={()=>{setToken('');setUser(null);setError('');}}>Sair</button></aside><main><header><div><small>PAINEL OPERACIONAL</small><h1>{label(page)}</h1></div><span>{user?.nome} · {user?.tipo}</span></header>{error&&<p role="alert">{error}</p>}{busy&&<p>Carregando...</p>}{page==='dashboard'?<div className="cards">{Object.entries(counts).map(([k,v])=><button key={k} onClick={()=>setPage(k)}><small>{label(k)}</small><strong>{v}</strong></button>)}</div>:page==='perfil'?<section><h2>{user?.nome}</h2><p>{user?.email}</p><p>{user?.tipo}</p></section>:<section><div className="toolbar"><h2>Registros</h2><button onClick={()=>setForm(Object.fromEntries(modules[page].filter(x=>x.type==='checkbox').map(x=>[x.name,true])))}>Novo cadastro</button></div>{form&&<form className="editor" onSubmit={save}><h2>{form.id?'Editar':'Cadastrar'}</h2><div className="fields">{modules[page].map(field=><label key={field.name}>{label(field.name)}{field.type==='select'?<select value={form[field.name]||''} onChange={e=>setForm({...form,[field.name]:e.target.value})}><option value="">Padrão</option>{field.options?.map(v=><option key={v}>{v}</option>)}</select>:<input type={field.type} step={field.type==='number'?'any':undefined} required={field.required&&!(form.id&&field.type==='password')} checked={field.type==='checkbox'?!!form[field.name]:undefined} value={field.type==='checkbox'?undefined:field.type==='datetime-local'?(form[field.name]||'').slice(0,16):form[field.name]??''} onChange={e=>setForm({...form,[field.name]:field.type==='checkbox'?e.target.checked:e.target.value})}/>}</label>)}</div><button disabled={busy}>Salvar</button> <button type="button" onClick={()=>setForm(null)}>Cancelar</button></form>}<div className="table"><table><thead><tr>{['id',...modules[page].filter(x=>x.type!=='password').map(x=>x.name),...(page==='relatorios'?['total_agendamentos','total_concluidos','total_cancelados','tempo_medio_descarga_min']:[])].map(x=><th key={x}>{label(x)}</th>)}<th>Ações</th></tr></thead><tbody>{rows.map(row=><tr key={row.id}>{['id',...modules[page].filter(x=>x.type!=='password').map(x=>x.name),...(page==='relatorios'?['total_agendamentos','total_concluidos','total_cancelados','tempo_medio_descarga_min']:[])].map(x=><td key={x}>{String(row[x]??'—')}</td>)}<td><button onClick={()=>setForm({...row})}>Editar</button>{user?.tipo==='administrador'&&<button onClick={()=>remove(row.id)}>Excluir</button>}</td></tr>)}</tbody></table>{!rows.length&&<p>Nenhum registro encontrado.</p>}</div></section>}</main></div>;
+}

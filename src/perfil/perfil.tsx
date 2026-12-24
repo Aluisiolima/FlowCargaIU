@@ -48,9 +48,9 @@ export const Perfil = ({
         </div>
 
         <div className="profile-data">
-          <h2>Nome</h2>
+          <h2>João Silva</h2>
 
-          <p>Profissão</p>
+          <p>supervisor</p>
 
           <div className="status">
             <Info size={17} strokeWidth={2.5} />
@@ -67,7 +67,7 @@ export const Perfil = ({
 
         <div className="data-row">
           <strong>E-mail</strong>
-          <a href="mailto:emaildocara@gmail.com">emaildocara@gmail.com</a>
+          <a href="mailto:joao@email.com">joao@email.com</a>
         </div>
 
         <div className="data-row">

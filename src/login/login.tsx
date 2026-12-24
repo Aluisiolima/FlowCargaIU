@@ -4,15 +4,36 @@ import { Mail, Lock, Eye, EyeOff, ChevronDown, Truck } from "lucide-react";
 import "./login.css";
 
 type LoginProps = {
-  onLoginSuccess?: () => void;
+  onLoginSuccess: () => void;
 };
 
 export const Login = ({ onLoginSuccess }: LoginProps) => {
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [userType, setUserType] = useState("motorista");
+
+  function handleLogin(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!email || !senha) {
+      alert("Por favor, preencha todos os campos.");
+      return;
+    }
+
+    if (senha === "SenhaSegura123" && email === "joao@email.com") {
+      sessionStorage.setItem("token", "mocked_token");
+
+      onLoginSuccess();
+    } else {
+      alert("Credenciais inválidas. Tente novamente.");
+    }
+  }
 
   return (
     <div className="login-container">
       <div className="container"></div>
+
       <main className="login-page">
         <h1 className="login-title">LOGIN</h1>
 
@@ -36,7 +57,7 @@ export const Login = ({ onLoginSuccess }: LoginProps) => {
             acessar o sistema
           </p>
 
-          <form>
+          <form onSubmit={handleLogin}>
             <div className="form-group">
               <label htmlFor="email">E-mail:</label>
 
@@ -46,8 +67,9 @@ export const Login = ({ onLoginSuccess }: LoginProps) => {
                 <input
                   id="email"
                   type="email"
-                  defaultValue="seu@email.com"
                   placeholder="seu@email.com"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
                 />
               </div>
             </div>
@@ -61,7 +83,8 @@ export const Login = ({ onLoginSuccess }: LoginProps) => {
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
-                  defaultValue="123456789012"
+                  value={senha}
+                  onChange={(event) => setSenha(event.target.value)}
                 />
 
                 <button
@@ -79,7 +102,11 @@ export const Login = ({ onLoginSuccess }: LoginProps) => {
               <label htmlFor="userType">Tipo de Usuario</label>
 
               <div className="select-wrapper">
-                <select id="userType" defaultValue="motorista">
+                <select
+                  id="userType"
+                  value={userType}
+                  onChange={(event) => setUserType(event.target.value)}
+                >
                   <option value="motorista">Motorista</option>
                   <option value="transportadora">Transportadora</option>
                   <option value="gestor">Gestor</option>
@@ -92,15 +119,10 @@ export const Login = ({ onLoginSuccess }: LoginProps) => {
 
             <div className="forgot-password">
               <input id="forgot" type="checkbox" />
-
               <label htmlFor="forgot">Esqueci minha senha</label>
             </div>
 
-            <button
-              type="submit"
-              className="login-button"
-              onClick={onLoginSuccess}
-            >
+            <button type="submit" className="login-button">
               Entrar
             </button>
           </form>
