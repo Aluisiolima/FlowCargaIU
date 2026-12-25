@@ -1,6 +1,6 @@
 import { useState, useEffect, FormEvent } from 'react';
 import './App.css';
-const base=(process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1').replace(/\/$/,'');
+const base=(process.env.REACT_APP_API_URL || 'https://flowcargaapi.onrender.com/api/v1').replace(/\/$/,'');
 type Field={name:string; type:string; required?:boolean; options?:string[]};
 type Data=Record<string,any>;
 const f=(name:string,type='text',required=false,options?:string[]):Field=>({name,type,required,options});
